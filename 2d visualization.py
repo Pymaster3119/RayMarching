@@ -10,8 +10,6 @@ tkinter.Label(main, text="Start X:").pack()
 tkinter.Entry(main, textvariable=startx).pack()
 tkinter.Label(main, text="Start Y:").pack()
 tkinter.Entry(main, textvariable=starty).pack()
-tkinter.Label(main, text="Degrees:").pack()
-tkinter.Entry(main, textvariable=degrees).pack()
 
 def sdf(x, y):
     return math.sqrt((x - 300) ** 2 + (y - 300) ** 2) - 50
