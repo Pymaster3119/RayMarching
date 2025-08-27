@@ -15,16 +15,18 @@ inline float smin(float a, float b, float k)
     return min(b, a) - h*h*h*k*(1/6.0f);
 }
 
-inline float sdf(float3 p)
+inline float sdf(float3 p, uint time)
 {
-    float d1 = length(p - float3(0.0f, -2.0f, 10.0f)) - 2.0f;
-    float d2 = length(p - float3(0.0f, 2.0f, 10.0f)) - 2.0f;
+    float y = 0.0155531 * pow(1.01397, time);
+    float d1 = length(p - float3(0.0f, -y, 10.0f)) - 2.0f;
+    float d2 = length(p - float3(0.0f, y, 10.0f)) - 2.0f;
     return smin(d1, d2, 1.0f);
 }
 
 kernel void raymarch(
     device uchar *outImg [[ buffer(0) ]],
     constant Camera& C [[ buffer(1) ]],
+    constant float& time [[ buffer(2) ]],
     uint2 tid [[ thread_position_in_grid ]]
 )
 {
@@ -37,14 +39,12 @@ kernel void raymarch(
     float3 dir = normalize(end - start);
 
     const float eps = 0.001f;
-    // start marching from the ray origin (camera) to march into the scene
-    // instead of beginning at the world origin which sends rays the wrong way.
     float3 p = start + dir * eps;
     bool hit = false;
 
-    for (uint i = 0u; i < 100u; i++)
+    for (uint i = 0u; i < 1000u; i++)
     {
-        float d = sdf(p);
+        float d = sdf(p,time);
         if (d < eps) {hit = true; break;}
         p += d * dir;
     }
